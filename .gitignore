@@ -1,0 +1,50 @@
+# Environment variables
+# Environment variables
+.env
+srcs/.env
+
+# Docker secrets & credentials (CRITICAL for 42 evaluation!)
+secrets/
+secrets/*
+!secrets/.gitkeep
+
+# SSL / TLS certificates and private keys
+*.key
+*.crt
+*.pem
+
+# Local data directories (if testing locally)
+data/
+/home/*/data/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/
+srcs/.env
+
+# Docker secrets & credentials (CRITICAL for 42 evaluation!)
+secrets/
+secrets/*
+!secrets/.gitkeep
+
+# SSL / TLS certificates and private keys
+*.key
+*.crt
+*.pem
+
+# Local data directories (if testing locally)
+data/
+/home/*/data/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/
+
