@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-# Read passwords from Docker secrets if present, fallback to env vars
+# Read passwords from Docker secrets if present, add to the env var
 if [ -f /run/secrets/db_password ]; then
     MYSQL_PASSWORD=$(cat /run/secrets/db_password)
 fi

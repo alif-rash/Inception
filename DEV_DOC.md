@@ -9,7 +9,7 @@ This documentation details the technical architecture, development workflows, de
 ### Prerequisites
 - Linux OS (Debian 11/12, Ubuntu 22.04+, or Linux VM).
 - System Packages: `docker.io` (or `docker-ce`), `docker-compose-plugin`, `make`, `curl`, `git`.
-- Local DNS configuration:
+- Local DNS configuration (when accessing the site from inside the VM; from the host machine, map `raalifa.42.fr` to the VM's IP address instead):
   ```bash
   echo "127.0.0.1 raalifa.42.fr" | sudo tee -a /etc/hosts
   ```
@@ -21,9 +21,18 @@ This documentation details the technical architecture, development workflows, de
    cd Inception
    ```
 
-2. Confirm presence of `.env` configuration file in `srcs/`:
+2. Create the `.env` configuration file in `srcs/` with the required non-sensitive variables:
    ```bash
-   cp srcs/.env.example srcs/.env
+   cat << EOF > srcs/.env
+   DOMAIN_NAME=raalifa.42.fr
+   MYSQL_DATABASE=wordpress
+   MYSQL_USER=wpuser
+   WP_TITLE=Inception 42
+   WP_ADMIN_USER=chief_raalifa
+   WP_ADMIN_EMAIL=chief_raalifa@student.42.fr
+   WP_USER=editor_raalifa
+   WP_USER_EMAIL=editor@student.42.fr
+   EOF
    ```
 
 3. Populate the required secret files inside the `secrets/` directory:
@@ -67,9 +76,9 @@ make
 ### Container Operations
 - **List running containers**:
   ```bash
-  docker ps
+  make status
   # or
-  docker compose -f srcs/docker-compose.yml ps
+  docker compose -f srcs/docker-compose.yml --env-file srcs/.env ps
   ```
 
 - **Execute an interactive shell inside a container**:

@@ -38,7 +38,7 @@ clean: down
 fclean:
 	@echo "Stopping and removing all Inception containers, volumes, and images..."
 	@$(DOCKER_COMPOSE) down -v --rmi all --remove-orphans
-	@sudo rm -rf $(DATA_DIR) 2>/dev/null || rm -rf $(DATA_DIR) 2>/dev/null || true
+	@sudo rm -rf $(DATA_DIR) 2>/dev/null || rm -rf $(DATA_DIR) 
 	@echo "Cleanup completed."
 
 re: fclean all

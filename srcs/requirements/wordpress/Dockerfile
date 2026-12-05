@@ -7,9 +7,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     php-gd \
     php-intl \
     php-mbstring \
-    php-soap \
     php-xml \
-    php-xmlrpc \
     php-zip \
     mariadb-client \
     curl \
@@ -21,8 +19,9 @@ RUN curl -o /usr/local/bin/wp https://raw.githubusercontent.com/wp-cli/builds/gh
     && chmod +x /usr/local/bin/wp
 
 # Copy PHP-FPM configuration and entrypoint
-COPY conf/www.conf /etc/php/8.2/fpm/pool.d/www.conf
 COPY tools/entrypoint.sh /usr/local/bin/entrypoint.sh
+
+RUN sed -i 's|^listen = .*|listen = 0.0.0.0:9000|' /etc/php/8.2/fpm/pool.d/www.conf
 
 RUN chmod +x /usr/local/bin/entrypoint.sh \
     && mkdir -p /run/php /var/www/html \

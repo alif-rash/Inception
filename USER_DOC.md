@@ -36,16 +36,17 @@ All operational lifecycle commands are automated through the root `Makefile`:
   make start
   ```
 
-- **Completely shut down the infrastructure**:
+- **Stop and remove containers and the network (preserves volumes, images, and `/home/raalifa/data`)**:
   ```bash
   make down
   ```
+  *(To also remove volumes, service images, and `/home/raalifa/data`, run `make fclean`.)*
 
 ---
 
 ## 3. Accessing the Website and Administration Panel
 
-Before browsing, ensure your computer maps the domain `raalifa.42.fr` to `127.0.0.1` in `/etc/hosts`:
+Before browsing, ensure `raalifa.42.fr` is mapped in `/etc/hosts` (use `127.0.0.1` when browsing from inside the VM, or the VM's IP address when browsing from the host machine):
 ```bash
 127.0.0.1 raalifa.42.fr
 ```
@@ -62,12 +63,12 @@ Before browsing, ensure your computer maps the domain `raalifa.42.fr` to `127.0.
 
 ## 4. Locating and Managing Credentials
 
-All sensitive credentials and passwords are stored in the `secrets/` directory on the host machine. These files are ignored by version control to guarantee security:
+Non-sensitive configuration (domain name, database name/user, site title, and WordPress usernames/emails) is stored in `srcs/.env`. All sensitive credentials and passwords are stored in the `secrets/` directory on the host machine. Both are ignored by version control to guarantee security:
 
 - **WordPress Administrator and User Accounts**:
-  Located in: `secrets/credentials.txt`
+  Located in: `secrets/credentials.txt` (usernames in `srcs/.env`)
   - Default Admin Username: `chief_raalifa` (Compliant with 42 rules: does not contain "admin")
-  - Default Author Username: `editor_raalifa`
+  - Default Editor Username: `editor_raalifa`
   - Passwords can be inspected or updated directly inside `secrets/credentials.txt` prior to initial installation.
 
 - **Database User Password**:
@@ -94,13 +95,13 @@ To confirm that all components are functioning as expected:
    ```
    To view logs for a specific service:
    ```bash
-   docker compose -f srcs/docker-compose.yml logs -f nginx
-   docker compose -f srcs/docker-compose.yml logs -f wordpress
-   docker compose -f srcs/docker-compose.yml logs -f mariadb
+   docker compose -f srcs/docker-compose.yml --env-file srcs/.env logs -f nginx
+   docker compose -f srcs/docker-compose.yml --env-file srcs/.env logs -f wordpress
+   docker compose -f srcs/docker-compose.yml --env-file srcs/.env logs -f mariadb
    ```
 
 3. **Verify HTTPS connection via command line**:
    ```bash
    curl -kI https://raalifa.42.fr
    ```
-   Should return an `HTTP/2 200` or `HTTP/1.1 200 OK` response.
+   Should return an `HTTP/1.1 200 OK` response once WordPress initialization has completed.

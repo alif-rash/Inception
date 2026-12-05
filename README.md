@@ -6,7 +6,7 @@
 
 **Inception** is a system administration project in the 42 curriculum designed to deepen practical knowledge of containerization and microservice architecture using **Docker** and **Docker Compose**.
 
-The goal of this project is to build a secure, isolated, and scalable multi-container web infrastructure completely from scratch. Each service runs in a dedicated container built from custom Dockerfiles based on the penultimate stable release of Debian (`debian:bookworm`), with no pre-built application images pulled from Docker Hub.
+The goal of this project is to build a secure, isolated multi-container web infrastructure completely from scratch. Each service runs in a dedicated container built from custom Dockerfiles based on the penultimate stable release of Debian (`debian:bookworm`), with no pre-built application images pulled from Docker Hub.
 
 The stack consists of:
 1. **NGINX**: The sole secure entrypoint to the infrastructure, serving traffic strictly over TLSv1.2 or TLSv1.3 on port 443.
@@ -22,7 +22,7 @@ The stack consists of:
 The infrastructure isolates responsibilities across three dedicated containers communicating over an internal Docker bridge network (`inception`):
 
 - **Encrypted Gateway**: NGINX handles SSL/TLS termination on port `443`. It serves static files directly from the shared volume and forwards dynamic PHP requests to the WordPress container using the FastCGI protocol.
-- **Application Engine**: PHP-FPM executes WordPress core code. Automated initialization is handled via WP-CLI inside the container's entrypoint script, creating both an administrator user (non-admin naming) and an author/editor user on first boot.
+- **Application Engine**: PHP-FPM executes WordPress core code. Automated initialization is handled via WP-CLI inside the container's entrypoint script, creating both an administrator user (non-admin naming) and an editor user on first boot.
 - **Database Vault**: MariaDB manages persistent application records. Root credentials and database user credentials are securely mounted from Docker Secrets and never baked into images.
 - **Persistent Storage**: Data persistence for both WordPress website files and MariaDB database tables is handled via Docker named volumes configured to store files on the host machine at `/home/raalifa/data/`.
 
@@ -67,32 +67,37 @@ The infrastructure isolates responsibilities across three dedicated containers c
 ### Prerequisites
 - Operating System: Linux (Debian/Ubuntu recommended) or Linux VM.
 - Installed tools: `make`, `docker` (version 20+), `docker compose` (v2 plugin).
-- Domain mapping: Point `raalifa.42.fr` to `127.0.0.1` in your host `/etc/hosts` file:
-  ```bash
-  sudo echo "127.0.0.1 raalifa.42.fr" >> /etc/hosts
-  ```
+- Domain mapping: Map `raalifa.42.fr` in `/etc/hosts`:
+  - When accessing the site from **inside the VM**, point `raalifa.42.fr` to `127.0.0.1`:
+    ```bash
+    echo "127.0.0.1 raalifa.42.fr" | sudo tee -a /etc/hosts
+    ```
+  - When accessing the site from the **host machine**, map `raalifa.42.fr` in your host machine's `/etc/hosts` to the **VM's IP address** instead of `127.0.0.1`.
 
 ### Build and Launch
-1. Ensure the secret files exist in the `secrets/` directory (`credentials.txt`, `db_password.txt`, `db_root_password.txt`).
-2. Build and start the entire stack:
+1. Ensure `srcs/.env` exists with the required non-sensitive parameters (`DOMAIN_NAME`, `MYSQL_DATABASE`, `MYSQL_USER`, `WP_TITLE`, `WP_ADMIN_USER`, `WP_ADMIN_EMAIL`, `WP_USER`, `WP_USER_EMAIL` — see [DEV_DOC.md](DEV_DOC.md) for an example).
+2. Ensure the secret files exist in the `secrets/` directory (`credentials.txt`, `db_password.txt`, `db_root_password.txt` — see [DEV_DOC.md](DEV_DOC.md) for the exact format).
+3. Build and start the entire stack:
    ```bash
    make
    # or
    make up
    ```
-3. Access the website:
+4. Access the website:
    - Web application: `https://raalifa.42.fr`
    - Admin panel: `https://raalifa.42.fr/wp-login.php`
 
 ### Management Commands
+- Build images without starting containers: `make build`
+- Build (if needed) and start containers in the background: `make` or `make up`
 - View container status: `make status`
 - Stream service logs: `make logs`
-- Stop containers: `make stop`
+- Stop running containers (without removing them): `make stop`
 - Start stopped containers: `make start`
-- Teardown stack: `make down`
-- Clean containers & images: `make clean`
-- Full reset (removes volumes and `/home/raalifa/data`): `make fclean`
-- Rebuild and relaunch from scratch: `make re`
+- Stop and remove containers and the network (preserves volumes, images, and `/home/raalifa/data`): `make down`
+- Alias for `make down` (stops and removes containers and the network; does not remove images): `make clean`
+- Full reset (stops and removes containers, network, volumes, service images, and `/home/raalifa/data`): `make fclean`
+- Full reset followed by rebuild and launch: `make re`
 
 ---
 
@@ -108,8 +113,4 @@ The infrastructure isolates responsibilities across three dedicated containers c
 - [Mozilla SSL Configuration Generator](https://ssl-config.mozilla.org/)
 
 ### AI Usage Declaration
-In accordance with 42 curriculum guidelines, artificial intelligence was utilized as an educational assistant and technical validator during this project:
-- **Conceptual Clarification**: AI was consulted to deepen understanding of Linux namespaces, cgroups, PID 1 signal forwarding, and FastCGI communication protocols.
-- **Architectural Design Review**: AI assisted in verifying compliance against 42 Inception subject requirements (e.g., verifying that named volume configurations with local driver options fulfill the constraint of keeping data in `/home/raalifa/data/` without using direct raw bind mounts).
-- **Troubleshooting**: AI was used to design robust MariaDB initialization sequences and WP-CLI non-interactive provisioning routines to avoid premature container shutdown.
-- **Verification**: All generated code and configuration structures were manually reviewed, tested, and validated to ensure complete personal understanding for peer evaluation.
+AI tools were used as learning and development assistance throughout this project. They helped me understand Docker, Docker Compose, networking, volumes, NGINX, PHP-FPM and MariaDB. I also used AI to help troubleshoot configuration issues, review Dockerfiles and entrypoint scripts, and improve project documentation. I tested the implementation myself and verified that the containers, services and website work correctly.
