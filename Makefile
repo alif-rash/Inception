@@ -34,12 +34,10 @@ logs:
 	@$(DOCKER_COMPOSE) logs -f
 
 clean: down
-	@docker system prune -f
 
 fclean:
 	@echo "Stopping and removing all Inception containers, volumes, and images..."
-	@$(DOCKER_COMPOSE) down -v --rmi all --remove-orphans 2>/dev/null || true
-	@docker system prune -af --volumes 2>/dev/null || true
+	@$(DOCKER_COMPOSE) down -v --rmi all --remove-orphans
 	@sudo rm -rf $(DATA_DIR) 2>/dev/null || rm -rf $(DATA_DIR) 2>/dev/null || true
 	@echo "Cleanup completed."
 

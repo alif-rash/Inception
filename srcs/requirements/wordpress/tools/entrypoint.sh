@@ -17,11 +17,21 @@ cd /var/www/html
 
 # 2. Wait for MariaDB to be responsive
 echo "==> Waiting for MariaDB at mariadb:3306..."
-until mariadb -h mariadb -u "${MYSQL_USER}" -p"${MYSQL_PASSWORD}" -e "SELECT 1;" > /dev/null 2>&1; do
-    echo "MariaDB is unavailable - sleeping 2 seconds..."
+
+for attempt in $(seq 1 30); do
+    if mariadb -h mariadb -u "${MYSQL_USER}" -p"${MYSQL_PASSWORD}" -e "SELECT 1;" > /dev/null 2>&1; then
+        echo "==> MariaDB is ready and reachable!"
+        break
+    fi
+
+    if [ "$attempt" -eq 30 ]; then
+        echo "ERROR: MariaDB did not become available after 30 attempts." >&2
+        exit 1
+    fi
+
+    echo "MariaDB is unavailable - attempt ${attempt}/30. Retrying in 2 seconds..."
     sleep 2
 done
-echo "==> MariaDB is ready and reachable!"
 
 # 3. Setup WordPress if not already configured
 if [ ! -f /var/www/html/wp-config.php ]; then
